@@ -1,0 +1,55 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  password      String?
+  role          String    @default("admin")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Firewall {
+  id          String   @id @default(cuid())
+  name        String
+  vendor      String   // CISCO, PALO_ALTO, FORTINET
+  ipAddress   String
+  status      String   @default("online") // online, offline, maintenance
+  version     String
+  location    String?
+  policies    Policy[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Policy {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  source      String
+  destination String
+  service     String
+  action      String   // allow, deny
+  logging     Boolean  @default(true)
+  order       Int
+  firewallId  String
+  firewall    Firewall @relation(fields: [firewallId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  details   String
+  userId    String
+  timestamp DateTime @default(now())
+}
